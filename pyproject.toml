@@ -1,0 +1,57 @@
+[project]
+name = "gan-3dgs"
+version = "0.1.0"
+description = "GAN-3DGS: Adversarial Refinement of 3D Gaussian Scenes"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "generator/LICENSE"]
+requires-python = ">=3.12,<3.13"
+
+# Core runtime: torch (cu124 wheel) + gsplat (built from upstream git source).
+dependencies = [
+    "torch==2.4.1",
+    "torchvision==0.19.1",
+    "gsplat",
+    "ninja",
+    "setuptools>=64",
+    "wheel",
+    "packaging>=23",
+    "numpy<2.0.0",
+    "jaxtyping",
+    "rich>=12",
+    # gan3dgs training pipeline: COLMAP loading, image I/O, metrics, logging.
+    "pillow",
+    "pycolmap",
+    "scipy",
+    "wandb",
+    "torchmetrics",
+    "tqdm",
+    # vendored StyleGAN2 dnnlib (generator/dnnlib/util.py).
+    "requests",
+    "fused-ssim",
+    "matplotlib>=3.11.0",
+    "open3d>=0.19.0",
+]
+
+# --- uv configuration ---------------------------------------------------------
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu124" }]
+torchvision = [{ index = "pytorch-cu124" }]
+# Build gsplat from upstream source at v1.5.3 (no cp312 prebuilt wheels exist).
+gsplat = { git = "https://github.com/nerfstudio-project/gsplat", tag = "v1.5.3" }
+# rmbrualla's pure-Python COLMAP reader (the variant nerfstudio / mip-NeRF / 3DGS
+# all use). PyPI's `pycolmap` is a different, C++-bindings package.
+pycolmap = { git = "https://github.com/rmbrualla/pycolmap", rev = "cc7ea4b7301720ac29287dbe450952511b32125e" }
+fused-ssim = { git = "https://github.com/rahul-goel/fused-ssim/" }
+
+# These packages import torch at setup time (they are torch C++/CUDA
+# extensions), so build isolation must be off so they can find the
+# torch installed in the project venv.
+[tool.uv]
+no-build-isolation-package = ["gsplat"]

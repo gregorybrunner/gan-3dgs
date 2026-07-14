@@ -1,0 +1,98 @@
+{
+  "data": {
+    "downscale": 4,
+    "every_n_eval": 8,
+    "source": "mipnerf"
+  },
+  "wandb": {
+    "mode": "online",
+    "project": "gan-3dgs"
+  },
+  "trainer": {
+    "training": {
+      "num_steps": 30000,
+      "eval_every": 5000,
+      "save_every": 0,
+      "log_every": 200,
+      "save_final": true,
+      "save_discriminator": false
+    },
+    "model": {
+      "sh_degree_interval": 1000,
+      "init_opacity": 0.1,
+      "init_scale": 1.0
+    },
+    "loss": {
+      "weights": {
+        "l1_mult": 1.0,
+        "ssim_mult": 0.2,
+        "adv_mult": 0.0,
+        "vgg_mult": 0.0,
+        "opacity_reg": 0.01,
+        "scale_reg": 0.01
+      },
+      "gp_loss_mult": 0.2,
+      "lr_adv": 0.001,
+      "d_resolution": 128,
+      "d_channel_base": 4096,
+      "d_channel_max": 64,
+      "patch_size": 256,
+      "n_patches": 4,
+      "adv_every": 1,
+      "vgg_every": 1,
+      "adv_start_iter": 0,
+      "vgg_start_iter": 0
+    },
+    "optim": {
+      "gaussian_lr": {
+        "means": 0.00016,
+        "quats": 0.001,
+        "scales": 0.005,
+        "opacities": 0.05,
+        "sh0": 0.0025,
+        "shN": 0.000125
+      },
+      "means_lr_decay_steps": 30000,
+      "means_lr_decay_factor": 0.01
+    },
+    "densifier": {
+      "strategy": "mcmc",
+      "default": {
+        "prune_opa": 0.02,
+        "grow_grad2d": 0.0003,
+        "grow_scale3d": 0.01,
+        "grow_scale2d": 0.05,
+        "prune_scale3d": 0.15,
+        "prune_scale2d": 0.2,
+        "refine_scale2d_stop_iter": 0,
+        "refine_start_iter": 500,
+        "refine_stop_iter": 15000,
+        "reset_every": 3000,
+        "refine_every": 100,
+        "pause_refine_after_reset": 0,
+        "absgrad": false,
+        "revised_opacity": false,
+        "verbose": false,
+        "key_for_gradient": "means2d"
+      },
+      "mcmc": {
+        "cap_max": 3000000,
+        "noise_lr": 500000.0,
+        "refine_start_iter": 500,
+        "refine_stop_iter": 25000,
+        "refine_every": 100,
+        "min_opacity": 0.005,
+        "verbose": false
+      }
+    },
+    "rendering": {
+      "background": "black",
+      "rasterize_mode": "antialiased"
+    },
+    "system": {
+      "seed": 0,
+      "device": "cuda",
+      "save_eval_renders": 4
+    }
+  }
+}
